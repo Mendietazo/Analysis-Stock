@@ -1,0 +1,19 @@
+[project]
+name = "analisis_de_acciones"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Eduardo Mendieta",email = "mendieta.math@gmail.com"}
+]
+requires-python = ">=3.14"
+dependencies = [
+    "jupyter (>=1.1.1,<2.0.0)",
+    "ipykernel (>=7.2.0,<8.0.0)",
+    "pandas (>=3.0.3,<4.0.0)",
+    "matplotlib (>=3.10.9,<4.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

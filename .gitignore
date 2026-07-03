@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# Anaconda
+anaconda_projects/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Datos generados
+outputs/
+data/processed/
+
+# Imágenes generadas
+plots/
+figures/
+*.png
