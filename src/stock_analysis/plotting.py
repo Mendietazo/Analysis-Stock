@@ -1,4 +1,6 @@
 import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
+import seaborn as sns
 from stock_analysis.config import OUTPUT_DIR
 import numpy as np
 import pandas as pd
@@ -39,8 +41,15 @@ colors = [
 
 
 def plot_stock(df):
-    plt.figure()
-    plt.plot(df.Date, df.iloc[:, 1], color="k")
+    """
+    Plotting all the data of stock data
+
+        Parameters
+    ----------
+    df : DataFrame
+        Read of Processed Data, only have Date and ticker Columns.
+    """
+    sns.lineplot(df, x="Date", y=df.iloc[:, 1])
     plt.show()
 
 
@@ -63,27 +72,42 @@ def plot_presale_stock(
         index_aux = (stock_data.index >= presale_date - pd.Timedelta(days=10)) & (
             stock_data.index <= launch_date + pd.Timedelta(days=10)
         )
+        stock_aux = stock_data.loc[index_aux, stock_data.columns[0]]
 
         # If percetage is True
         if percentages:
             stock_value_on_presale_date = float(
-                pd.Series(stock_data.iloc[:, 0].loc[presale_date]).iloc[0]
+                pd.Series(stock_aux.loc[presale_date]).iloc[0]
             )
             ax[i + 1].plot(
-                stock_data.index[index_aux],
-                100 * stock_data[index_aux] / stock_value_on_presale_date,
+                stock_aux.index,
+                stock_aux / stock_value_on_presale_date,
                 color="k",
             )
-            max_value = (
-                100
-                * stock_data.loc[index_aux].iloc[:, 0].max()
+            max_values = (
+                stock_aux[stock_aux == stock_aux.loc[presale_date:launch_date].max()]
                 / stock_value_on_presale_date
             )
+            min_values = (
+                stock_aux[stock_aux == stock_aux.loc[presale_date:launch_date].min()]
+                / stock_value_on_presale_date
+            )
+            ax[i + 1].scatter(x=min_values.index, y=min_values, color="red")
+            ax[i + 1].scatter(x=max_values.index, y=max_values, color="green")
             ax[i + 1].text(
-                x=presale_date,
-                y=0.8,
-                transform=ax[i + 1].get_xaxis_transform(),
-                s=f"Máximo crecimiento: {max_value - 100:.2f}%",
+                x=min_values.index[0],
+                y=min_values.iloc[0],
+                s=f"{min_values.iloc[0] * 100:.2f}%",
+                ha="left",
+                va="top",
+                color="black",
+                fontsize=8,
+                fontfamily="sans-serif",
+            )
+            ax[i + 1].text(
+                x=max_values.index[0],
+                y=max_values.iloc[0],
+                s=f" {max_values.iloc[0] * 100:.2f}%",
                 ha="left",
                 va="center",
                 color="black",
@@ -126,6 +150,7 @@ def plot_presale_stock(
     if adjust_axes:
         for i in range(n_games):
             ax[i + 1].set_ylim(min(ymin_list), max(ymax_list))
+            ax[i + 1].yaxis.set_major_formatter(PercentFormatter(1))
     fig.tight_layout()
     if save:
         folder = OUTPUT_DIR / "figures"
