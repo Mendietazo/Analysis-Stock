@@ -37,6 +37,7 @@ def get_stock(
             new_stock_data = yf.download(
                 ticker, start=start_date, end=end, interval="1d"
             )
+            new_stock_data = new_stock_data.xs("Close", axis=1, level=0)
             stock_data = pd.concat([stock_data, new_stock_data])
             stock_data = stock_data[~stock_data.index.duplicated(keep="last")]
         else:
@@ -55,7 +56,19 @@ def get_stock(
     return stock_data
 
 
+def get_currency(currency_name, currency_ticker):
+    currency_price = yf.Ticker(currency_ticker).history(period="1d")["Close"].iloc[0]
+    currency_df = pd.DataFrame({currency_name: [currency_price]})
+    return currency_df
+
+
 def save_stock(df, ticker):
     folder = PROCESSED_DIR / "stocks"
     folder.mkdir(parents=True, exist_ok=True)
     df.to_csv(folder / f"{ticker}.csv", index=True)
+
+
+def save_currency(df, currency_name):
+    folder = PROCESSED_DIR / "currencies"
+    folder.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(folder / f"{currency_name}.parquet", index=True)
