@@ -13,7 +13,22 @@ def exp_func(vi,r,x):
     return (vi*(1+r)**x)
 
 def exponencial_prediction(y_real, x):
+    """
+    Create a model to describe the behavior of a price stock value
 
+    Parameters
+    ----------
+    y_real : list[float]
+        List with the real prices of the stock.
+    x : list[int]
+        List of integers enumerating each y_real value day.
+
+    Returns
+    -------
+    Predition class
+        .y list of prediction values.
+        .parm list of parameters, you can use this in exp_func.
+    """
     def ojective_exp_func(parm):
         y_pred = exp_func(parm[0],parm[1],x)
         error = mean_absolute_percentage_error(y_real, y_pred)
