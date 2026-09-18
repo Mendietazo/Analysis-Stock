@@ -53,7 +53,7 @@ def get_stock(
             print(f"No se encontraron datos para {ticker}")
             exit()
         stock_data = stock_data.xs("Close", axis=1, level=0)
-    stock_data['day_number'] = (stock_data.index - stock_data.index[0]).days
+    stock_data['day_no'] = (stock_data.index - stock_data.index[0]).days
     return stock_data
 
 
