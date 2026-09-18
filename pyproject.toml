@@ -10,7 +10,8 @@ dependencies = [
     "jupyter (>=1.1.1,<2.0.0)",
     "ipykernel (>=7.2.0,<8.0.0)",
     "pandas (>=3.0.3,<4.0.0)",
-    "matplotlib (>=3.10.9,<4.0.0)"
+    "matplotlib (>=3.10.9,<4.0.0)",
+    "pyarrow (>=25.0.1,<26.0.0)"
 ]
 
 

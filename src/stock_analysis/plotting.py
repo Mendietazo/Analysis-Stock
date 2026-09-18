@@ -49,8 +49,8 @@ def plot_stock(df):
     df : DataFrame
         Read of Processed Data, only have Date and ticker Columns.
     """
-    sns.lineplot(df, x="Date", y=df.iloc[:, 1])
-    plt.show()
+    sns.lineplot(df, x="Date", y=df.iloc[:, 0])
+    #plt.show()
 
 
 def plot_presale_stock(
@@ -69,8 +69,8 @@ def plot_presale_stock(
         ax[0].axvline(x=presale_date, color=colors[i][0:3] + (0.5,))
         ax[0].axvline(x=launch_date, color=colors[i])
 
-        index_aux = (stock_data.index >= presale_date - pd.Timedelta(days=10)) & (
-            stock_data.index <= launch_date + pd.Timedelta(days=10)
+        index_aux = (stock_data.index >= presale_date - pd.Timedelta(days=20)) & (
+            stock_data.index <= launch_date + pd.Timedelta(days=20)
         )
         stock_aux = stock_data.loc[index_aux, stock_data.columns[0]]
 
@@ -98,7 +98,7 @@ def plot_presale_stock(
                 x=min_values.index[0],
                 y=min_values.iloc[0],
                 s=f"{min_values.iloc[0] * 100:.2f}%",
-                ha="left",
+                ha="right",
                 va="top",
                 color="black",
                 fontsize=8,
@@ -114,6 +114,24 @@ def plot_presale_stock(
                 fontsize=8,
                 fontfamily="sans-serif",
             )
+            if stock_aux.index[-1] < launch_date:
+                last_value = (
+                    (stock_aux/stock_value_on_presale_date)
+                )
+                ax[i + 1].scatter(x=last_value.index[-1],
+                                  y=last_value.iloc[-1],
+                                  color="dimgray",
+                                  sizes = [30])
+                ax[i + 1].text(
+                    x=last_value.index[-1],
+                    y=last_value.iloc[-1],
+                    s=f" {last_value.iloc[-1] * 100:.2f}%",
+                    ha="left",
+                    va="center",
+                    color="black",
+                    fontsize=8,
+                    fontfamily="sans-serif",
+                )
             ymin_list = ymin_list + [ax[i + 1].axis()[2]]
             ymax_list = ymax_list + [ax[i + 1].axis()[3]]
         else:
@@ -121,6 +139,7 @@ def plot_presale_stock(
                 stock_data.index[index_aux], stock_data[index_aux], color="k"
             )
         ax[i + 1].set_title(f"{presale_data['Game'][i]}")
+        ax[i + 1].axhline(y=1, color = (0.50, 0.50, 0.50, 0.2))
         ax[i + 1].axvline(x=presale_date, color=colors[i][0:3] + (0.5,))
         ax[i + 1].axvline(x=launch_date, color=colors[i])
         ax[i + 1].text(

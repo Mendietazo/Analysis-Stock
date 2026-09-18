@@ -1,10 +1,14 @@
 # Python
 __pycache__/
 *.py[cod]
+.ruff_cache/
 
 # Entornos virtuales
 .venv/
 venv/
+
+#CMD
+/*.bat
 
 # Jupyter
 .ipynb_checkpoints/
