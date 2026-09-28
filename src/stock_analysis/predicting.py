@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_percentage_error
 from scipy.optimize import differential_evolution
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 def exp_func(parm, x):
@@ -37,4 +37,4 @@ class ExpModel:
         return self
 
     def predict(self, X):
-        return exp_func(parm=[self.mi_, self.i_, self.c_], x=X)
+        return exp_func(parm=[self.mi_, self.i_, self.c_], x=X.to_numpy().ravel())
