@@ -3,7 +3,7 @@ from matplotlib.ticker import PercentFormatter
 import matplotlib.dates as mdates
 import seaborn as sns
 from stock_analysis.config import OUTPUT_DIR
-from stock_analysis.predicting import exponencial_prediction
+from stock_analysis.predicting import ExpModel
 import numpy as np
 import pandas as pd
 import dataframe_image as dfi
@@ -42,7 +42,7 @@ colors = [
 ]
 
 
-def plot_stock(df):
+def plot_stock(df, predict = False):
     """
     Plotting all the data of stock data
 
@@ -50,9 +50,16 @@ def plot_stock(df):
     ----------
     df : DataFrame
         Read of Processed Data, only have Date and ticker Columns.
+    predict : bool
+        It draw a prediction with all data.
     """
     sns.lineplot(df, x="Date", y=df.iloc[:, 0])
-    #plt.show()
+    if predict:
+        model = ExpModel()
+        model.fit(df[['day_no']], y = df.iloc[:,[0]])
+        y_pred = model.predict(df[['day_no']])
+        sns.lineplot(x = df.index, y = y_pred, color = "#f5610c")    
+    plt.show()
 
 
 def plot_presale_stock(
@@ -218,79 +225,79 @@ def table_presale_stock(stock_data, presale_data, ticker, save=False):
         )
     return presale_data[["Game", "Growing", "Annual growth"]]
 
-def plot_analysis_collection(stock_data, ticker):
-    y_real = stock_data[ticker]
-    x = stock_data['day_number']
-    y_pred = exponencial_prediction(y_real,x).y
-    x_dates = stock_data.index
-    fig, ax = plt.subplots(3,2,figsize=(12, 12))
-    fig.suptitle(f"{ticker} stock analysis", fontsize=16, fontweight="bold")
-    # Gráfico 1
-    sns.lineplot(x = x_dates,
-                y = y_real,
-                ax = ax[0,0])
-    sns.lineplot(x = x_dates,
-                y = y_pred,
-                ax = ax[0,0])
-    # Gráfico 2
-    sns.lineplot(x = x_dates[-60:],
-                y = y_real[-60:],
-                ax = ax[0,1])
-    sns.lineplot(x = x_dates[-60:],
-                y = y_pred[-60:],
-                ax = ax[0,1])
-    ax[0,1].xaxis.set_major_locator(mdates.MonthLocator())
-    ax[0,1].xaxis.set_major_formatter(mdates.DateFormatter("%b"))
-    # Gráfico 3
-    sns.lineplot(x=x_dates,
-                y=(y_real-y_pred)/y_real,
-                ax = ax[1,0])
-    sns.lineplot(x=x_dates,
-                y=np.mean((y_real-y_pred)/y_real),
-                ax = ax[1,0])
-    #Gráfico 4
-    ax[1,1].text(
-        0.1, 0.75,
-        f"Valor actual ${y_real.iloc[-1]:.2f}",
-        ha="left",
-        va="center",
-        fontsize=16
-    )
-    ax[1,1].text(
-        0.1, 0.55,
-        f"Valor estimado ${y_pred.iloc[-1]:.2f}",
-        ha="left",
-        va="center",
-        fontsize=16
-    )
-    ax[1,1].text(
-        0.1, 0.25,
-        f"Ganancia estimada ${y_pred.iloc[-1]-y_real.iloc[-1]:.2f} ({100*(y_pred.iloc[-1]-y_real.iloc[-1])/y_real.iloc[-1]:.2f}%)",
-        ha="left",
-        va="center",
-        fontsize=16
-    )
-    ax[1,1].axis("off")
-    # Gráfico 5
-    sns.histplot(y = (y_real-y_pred)/y_real,
-                ax = ax[2,0])
-    ax[2,0].axhline(y=((y_real-y_pred)/y_real).iloc[-1],
-                    linestyle="--",
-                    color="red",
-                    alpha=1.0)
-    # Gráfico 6
-    sns.boxplot((y_real-y_pred)/y_real,
-            ax = ax[2,1])
-    ax[2,1].axhline(y=((y_real-y_pred)/y_real).iloc[-1],
-                    linestyle="--",
-                    color="red",
-                    alpha=1.0)
-    # y_lim = list(abs(y) for y in ax[1,0].get_ylim())
-    # ax[1,0].set_ylim(-max(y_lim),max(y_lim))
-    ax[0, 0].set_title("Stock value")
-    ax[0, 1].set_title("Stock value (last three months)")
-    ax[2, 1].set_title("Annual growth boxplot")
-    ax[0, 1].set_xlabel("")
-    ax[0, 0].set_xlabel("")
-    plt.tight_layout()
-    plt.show()
+# def plot_analysis_collection(stock_data, ticker):
+#     y_real = stock_data[ticker]
+#     x = stock_data['day_number']
+#     y_pred = exponencial_prediction(y_real,x).y
+#     x_dates = stock_data.index
+#     fig, ax = plt.subplots(3,2,figsize=(12, 12))
+#     fig.suptitle(f"{ticker} stock analysis", fontsize=16, fontweight="bold")
+#     # Gráfico 1
+#     sns.lineplot(x = x_dates,
+#                 y = y_real,
+#                 ax = ax[0,0])
+#     sns.lineplot(x = x_dates,
+#                 y = y_pred,
+#                 ax = ax[0,0])
+#     # Gráfico 2
+#     sns.lineplot(x = x_dates[-60:],
+#                 y = y_real[-60:],
+#                 ax = ax[0,1])
+#     sns.lineplot(x = x_dates[-60:],
+#                 y = y_pred[-60:],
+#                 ax = ax[0,1])
+#     ax[0,1].xaxis.set_major_locator(mdates.MonthLocator())
+#     ax[0,1].xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+#     # Gráfico 3
+#     sns.lineplot(x=x_dates,
+#                 y=(y_real-y_pred)/y_real,
+#                 ax = ax[1,0])
+#     sns.lineplot(x=x_dates,
+#                 y=np.mean((y_real-y_pred)/y_real),
+#                 ax = ax[1,0])
+#     #Gráfico 4
+#     ax[1,1].text(
+#         0.1, 0.75,
+#         f"Valor actual ${y_real.iloc[-1]:.2f}",
+#         ha="left",
+#         va="center",
+#         fontsize=16
+#     )
+#     ax[1,1].text(
+#         0.1, 0.55,
+#         f"Valor estimado ${y_pred.iloc[-1]:.2f}",
+#         ha="left",
+#         va="center",
+#         fontsize=16
+#     )
+#     ax[1,1].text(
+#         0.1, 0.25,
+#         f"Ganancia estimada ${y_pred.iloc[-1]-y_real.iloc[-1]:.2f} ({100*(y_pred.iloc[-1]-y_real.iloc[-1])/y_real.iloc[-1]:.2f}%)",
+#         ha="left",
+#         va="center",
+#         fontsize=16
+#     )
+#     ax[1,1].axis("off")
+#     # Gráfico 5
+#     sns.histplot(y = (y_real-y_pred)/y_real,
+#                 ax = ax[2,0])
+#     ax[2,0].axhline(y=((y_real-y_pred)/y_real).iloc[-1],
+#                     linestyle="--",
+#                     color="red",
+#                     alpha=1.0)
+#     # Gráfico 6
+#     sns.boxplot((y_real-y_pred)/y_real,
+#             ax = ax[2,1])
+#     ax[2,1].axhline(y=((y_real-y_pred)/y_real).iloc[-1],
+#                     linestyle="--",
+#                     color="red",
+#                     alpha=1.0)
+#     # y_lim = list(abs(y) for y in ax[1,0].get_ylim())
+#     # ax[1,0].set_ylim(-max(y_lim),max(y_lim))
+#     ax[0, 0].set_title("Stock value")
+#     ax[0, 1].set_title("Stock value (last three months)")
+#     ax[2, 1].set_title("Annual growth boxplot")
+#     ax[0, 1].set_xlabel("")
+#     ax[0, 0].set_xlabel("")
+#     plt.tight_layout()
+#     plt.show()
