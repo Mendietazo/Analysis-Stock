@@ -79,7 +79,7 @@ def plot_presale_stock(
         ax[0].axvline(x=launch_date, color=colors[i])
 
         index_aux = (stock_data.index >= presale_date - pd.Timedelta(days=20)) & (
-            stock_data.index <= launch_date + pd.Timedelta(days=20)
+            stock_data.index <= launch_date + pd.Timedelta(days=60)
         )
         stock_aux = stock_data.loc[index_aux, stock_data.columns[0]]
 
@@ -224,6 +224,37 @@ def table_presale_stock(stock_data, presale_data, ticker, save=False):
             table_conversion="matplotlib",
         )
     return presale_data[["Game", "Growing", "Annual growth"]]
+
+def predicting_plot(stock_data: pd.DataFrame,
+                    start_training : datetime | None = None,
+                    end_training : datetime | None = None,
+                    start_predicting : detetime | None = None,
+                    end_predicting : datetime | None = None,
+                    ax : plt.Axes | None = None) -> plt.Axes:
+
+    training_index = [True]*len(stock_data)
+    if start_training is not None:
+        training_index &= (stock_data.index > start_training)
+    if end_training is not None:
+        training_index &= (stock_data.index < end_training)
+
+    predicting_index = [True]*len(stock_data)
+    if start_predicting is not None:
+        predicting_index &= (stock_data.index > start_predicting)
+    if end_predicting is not None:
+        predicting_index &= (stock_data.index < end_predicting)
+    
+    model = ExpModel()
+    model.fit(stock_data[['day_no']][training_index], y = stock_data.iloc[:,[0]][training_index])
+    y_pred = model.predict(stock_data[['day_no']][predicting_index])
+
+    if ax is None:
+        _, ax = plt.subplots()
+
+    sns.lineplot(x = stock_data.index[predicting_index],
+                 y = y_pred[predicting_index])
+    return ax
+    
 
 # def plot_analysis_collection(stock_data, ticker):
 #     y_real = stock_data[ticker]
