@@ -7,6 +7,9 @@ from stock_analysis.predicting import ExpModel
 import numpy as np
 import pandas as pd
 import dataframe_image as dfi
+import plotly.express as px
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 colors = [
     (1.00, 0.00, 0.00, 1.0),  # rojo
@@ -40,9 +43,10 @@ colors = [
     (0.96, 0.64, 0.38, 1.0),  # arena
     (0.20, 0.80, 0.20, 1.0),  # verde brillante
 ]
+colors2 = ["#636EFA", "#EF553B", "#00CC96", "#AB63FA"]
 
 
-def plot_stock(df, predict = False):
+def plot_stock(df, predict=False):
     """
     Plotting all the data of stock data
 
@@ -53,13 +57,14 @@ def plot_stock(df, predict = False):
     predict : bool
         It draw a prediction with all data.
     """
-    sns.lineplot(df, x="Date", y=df.iloc[:, 0])
+    fig = px.line(df, x=df.index, y=df.iloc[:, 0])
     if predict:
         model = ExpModel()
-        model.fit(df[['day_no']], y = df.iloc[:,[0]])
-        y_pred = model.predict(df[['day_no']])
-        sns.lineplot(x = df.index, y = y_pred, color = "#f5610c")    
-    plt.show()
+        model.fit(df[["day_no"]], y=df.iloc[:, [0]])
+        y_pred = model.predict(df[["day_no"]])
+        print(y_pred)
+        fig.add_scatter(x=df.index, y=y_pred, mode="lines", line=dict(color="#f5610c"))
+    fig.show()
 
 
 def plot_presale_stock(
@@ -124,13 +129,13 @@ def plot_presale_stock(
                 fontfamily="sans-serif",
             )
             if stock_aux.index[-1] < launch_date:
-                last_value = (
-                    (stock_aux/stock_value_on_presale_date)
+                last_value = stock_aux / stock_value_on_presale_date
+                ax[i + 1].scatter(
+                    x=last_value.index[-1],
+                    y=last_value.iloc[-1],
+                    color="dimgray",
+                    sizes=[30],
                 )
-                ax[i + 1].scatter(x=last_value.index[-1],
-                                  y=last_value.iloc[-1],
-                                  color="dimgray",
-                                  sizes = [30])
                 ax[i + 1].text(
                     x=last_value.index[-1],
                     y=last_value.iloc[-1],
@@ -148,7 +153,7 @@ def plot_presale_stock(
                 stock_data.index[index_aux], stock_data[index_aux], color="k"
             )
         ax[i + 1].set_title(f"{presale_data['Game'][i]}")
-        ax[i + 1].axhline(y=1, color = (0.50, 0.50, 0.50, 0.2))
+        ax[i + 1].axhline(y=1, color=(0.50, 0.50, 0.50, 0.2))
         ax[i + 1].axvline(x=presale_date, color=colors[i][0:3] + (0.5,))
         ax[i + 1].axvline(x=launch_date, color=colors[i])
         ax[i + 1].text(
@@ -225,110 +230,197 @@ def table_presale_stock(stock_data, presale_data, ticker, save=False):
         )
     return presale_data[["Game", "Growing", "Annual growth"]]
 
-def predicting_plot(stock_data: pd.DataFrame,
-                    start_training : datetime | None = None,
-                    end_training : datetime | None = None,
-                    start_predicting : detetime | None = None,
-                    end_predicting : datetime | None = None,
-                    ax : plt.Axes | None = None) -> plt.Axes:
 
-    training_index = [True]*len(stock_data)
+def predicting_plot(
+    stock_data: pd.DataFrame,
+    start_training: datetime | None = None,
+    end_training: datetime | None = None,
+    start_predicting: detetime | None = None,
+    end_predicting: datetime | None = None,
+    ax: plt.Axes | None = None,
+) -> plt.Axes:
+
+    training_index = [True] * len(stock_data)
     if start_training is not None:
-        training_index &= (stock_data.index > start_training)
+        training_index &= stock_data.index > start_training
     if end_training is not None:
-        training_index &= (stock_data.index < end_training)
+        training_index &= stock_data.index < end_training
 
-    predicting_index = [True]*len(stock_data)
+    predicting_index = [True] * len(stock_data)
     if start_predicting is not None:
-        predicting_index &= (stock_data.index > start_predicting)
+        predicting_index &= stock_data.index > start_predicting
     if end_predicting is not None:
-        predicting_index &= (stock_data.index < end_predicting)
-    
+        predicting_index &= stock_data.index < end_predicting
+
     model = ExpModel()
-    model.fit(stock_data[['day_no']][training_index], y = stock_data.iloc[:,[0]][training_index])
-    y_pred = model.predict(stock_data[['day_no']][predicting_index])
+    model.fit(
+        stock_data[["day_no"]][training_index],
+        y=stock_data.iloc[:, [0]][training_index],
+    )
+    y_pred = model.predict(stock_data[["day_no"]][predicting_index])
 
     if ax is None:
         _, ax = plt.subplots()
 
-    sns.lineplot(x = stock_data.index[predicting_index],
-                 y = y_pred[predicting_index])
+    sns.lineplot(x=stock_data.index[predicting_index], y=y_pred[predicting_index])
     return ax
-    
 
-# def plot_analysis_collection(stock_data, ticker):
-#     y_real = stock_data[ticker]
-#     x = stock_data['day_number']
-#     y_pred = exponencial_prediction(y_real,x).y
-#     x_dates = stock_data.index
-#     fig, ax = plt.subplots(3,2,figsize=(12, 12))
-#     fig.suptitle(f"{ticker} stock analysis", fontsize=16, fontweight="bold")
-#     # Gráfico 1
-#     sns.lineplot(x = x_dates,
-#                 y = y_real,
-#                 ax = ax[0,0])
-#     sns.lineplot(x = x_dates,
-#                 y = y_pred,
-#                 ax = ax[0,0])
-#     # Gráfico 2
-#     sns.lineplot(x = x_dates[-60:],
-#                 y = y_real[-60:],
-#                 ax = ax[0,1])
-#     sns.lineplot(x = x_dates[-60:],
-#                 y = y_pred[-60:],
-#                 ax = ax[0,1])
-#     ax[0,1].xaxis.set_major_locator(mdates.MonthLocator())
-#     ax[0,1].xaxis.set_major_formatter(mdates.DateFormatter("%b"))
-#     # Gráfico 3
-#     sns.lineplot(x=x_dates,
-#                 y=(y_real-y_pred)/y_real,
-#                 ax = ax[1,0])
-#     sns.lineplot(x=x_dates,
-#                 y=np.mean((y_real-y_pred)/y_real),
-#                 ax = ax[1,0])
-#     #Gráfico 4
-#     ax[1,1].text(
-#         0.1, 0.75,
-#         f"Valor actual ${y_real.iloc[-1]:.2f}",
-#         ha="left",
-#         va="center",
-#         fontsize=16
-#     )
-#     ax[1,1].text(
-#         0.1, 0.55,
-#         f"Valor estimado ${y_pred.iloc[-1]:.2f}",
-#         ha="left",
-#         va="center",
-#         fontsize=16
-#     )
-#     ax[1,1].text(
-#         0.1, 0.25,
-#         f"Ganancia estimada ${y_pred.iloc[-1]-y_real.iloc[-1]:.2f} ({100*(y_pred.iloc[-1]-y_real.iloc[-1])/y_real.iloc[-1]:.2f}%)",
-#         ha="left",
-#         va="center",
-#         fontsize=16
-#     )
-#     ax[1,1].axis("off")
-#     # Gráfico 5
-#     sns.histplot(y = (y_real-y_pred)/y_real,
-#                 ax = ax[2,0])
-#     ax[2,0].axhline(y=((y_real-y_pred)/y_real).iloc[-1],
-#                     linestyle="--",
-#                     color="red",
-#                     alpha=1.0)
-#     # Gráfico 6
-#     sns.boxplot((y_real-y_pred)/y_real,
-#             ax = ax[2,1])
-#     ax[2,1].axhline(y=((y_real-y_pred)/y_real).iloc[-1],
-#                     linestyle="--",
-#                     color="red",
-#                     alpha=1.0)
-#     # y_lim = list(abs(y) for y in ax[1,0].get_ylim())
-#     # ax[1,0].set_ylim(-max(y_lim),max(y_lim))
-#     ax[0, 0].set_title("Stock value")
-#     ax[0, 1].set_title("Stock value (last three months)")
-#     ax[2, 1].set_title("Annual growth boxplot")
-#     ax[0, 1].set_xlabel("")
-#     ax[0, 0].set_xlabel("")
-#     plt.tight_layout()
-#     plt.show()
+
+# 02 Individual Stock Analysis
+def individual_stock_analysis(stock_data, y_pred, model, ticker):
+    x_dates = stock_data.index
+    y_real = stock_data[ticker]
+
+    fig = make_subplots(
+        rows=3,
+        cols=2,
+        subplot_titles=(f"{ticker} value", f"Last 3 months {ticker} value"),
+        specs=[
+            [{"type": "xy"}, {"type": "xy"}],
+            [{"type": "xy"}, {"type": "table"}],
+            [{"type": "xy"}, {"type": "xy"}],
+        ],
+        vertical_spacing=0.03,
+        horizontal_spacing=0.08,
+    )
+
+    # First plot
+    fig.add_trace(go.Scatter(x=x_dates, y=y_real, name=f"{ticker} value"), row=1, col=1)
+    fig.add_trace(
+        go.Scatter(x=x_dates, y=y_pred, name=f"{ticker} by model"), row=1, col=1
+    )
+
+    # Second plot
+    fig.add_trace(
+        go.Scatter(
+            x=x_dates[-60:],
+            y=y_real[-60:],
+            name=f"Last 3 months {ticker} value",
+            line=dict(color=colors2[0], width=2),
+        ),
+        row=1,
+        col=2,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=x_dates[-60:],
+            y=y_pred[-60:],
+            name=f"Last 3 months {ticker} by model",
+            line=dict(color=colors2[1], width=2),
+        ),
+        row=1,
+        col=2,
+    )
+
+    # Third plot
+    fig.add_trace(
+        go.Scatter(
+            x=x_dates,
+            y=(y_real - y_pred) / y_real,
+            name=f"Last 3 months {ticker} value",
+            line=dict(color=colors2[0], width=2),
+        ),
+        row=2,
+        col=1,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=x_dates,
+            y=np.ones(len(x_dates)) * np.mean((y_real - y_pred) / y_real),
+            name=f"Last 3 months {ticker} value",
+            line=dict(color=colors2[1], width=2),
+        ),
+        row=2,
+        col=1,
+    )
+
+    # Fourth plot
+    q1, q2, q3 = np.percentile((y_pred - y_real) / y_pred, [25, 50, 75])
+    fig.add_trace(
+        go.Table(
+            header=dict(values=["Valor", "Precio"]),
+            cells=dict(
+                values=[
+                    [
+                        "Actual",
+                        "Por el modelo",
+                        "Ganancia",
+                        "Ganancia %",
+                        "Q1 Price",
+                        "Q2 Price",
+                        "Q3 Price",
+                        "Crecimiento anual",
+                    ],
+                    [
+                        y_real.iloc[-1],
+                        y_pred[-1],
+                        y_pred[-1] - y_real.iloc[-1],
+                        (y_pred[-1] - y_real.iloc[-1]) / y_pred[-1],
+                        y_pred[-1] * (1 + q1),
+                        y_pred[-1] * (1 + q2),
+                        y_pred[-1] * (1 + q3),
+                        (1 + model.i_) ** 365 - 1,
+                    ],
+                ],
+                format=[
+                    None,
+                    [
+                        "$,.2f",
+                        "$,.2f",
+                        "$,.2f",
+                        ".2%",
+                        "$,.2f",
+                        "$,.2f",
+                        "$,.2f",
+                        ".2%",
+                    ],
+                ],
+            ),
+        ),
+        row=2,
+        col=2,
+    )
+
+    # Fifth graph
+    fig.add_trace(
+        go.Histogram(
+            y=(y_real - y_pred) / y_real,
+            name="Frecuencia",
+            orientation="h",
+            marker_color=colors2[0],
+        ),
+        row=3,
+        col=1,
+    )
+    fig.add_hline(
+        y=((y_real - y_pred) / y_real).iloc[-1],
+        line_color=colors2[1],
+        line_width=2,
+        line_dash="dash",
+        row=3,
+        col=1,
+    )
+    fig.add_hline(y=0, line_color="black", line_width=1, line_dash="dash", row=3, col=1)
+    # Sixth graph
+    fig.add_trace(
+        go.Box(
+            y=(y_real - y_pred) / y_real, name="Distribución", marker_color="#636EFA"
+        ),
+        row=3,
+        col=2,
+    )
+    fig.add_hline(
+        y=((y_real - y_pred) / y_real).iloc[-1],
+        line_color=colors2[1],
+        line_width=2,
+        line_dash="dash",
+        row=3,
+        col=2,
+    )
+    # general settings
+    fig.update_layout(title=f"{ticker} analysis", height=1000, showlegend=False)
+    fig.update_traces(
+        domain=dict(y=[0.38, 0.62]),
+        selector=dict(type="table"),
+    )
+    fig.show()
