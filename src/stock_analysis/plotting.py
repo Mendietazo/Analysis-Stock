@@ -1,6 +1,5 @@
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
-import matplotlib.dates as mdates
 import seaborn as sns
 from stock_analysis.config import OUTPUT_DIR
 from stock_analysis.predicting import ExpModel

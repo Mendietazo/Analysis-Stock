@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_percentage_error
 from scipy.optimize import differential_evolution
