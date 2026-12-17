@@ -424,3 +424,35 @@ def individual_stock_analysis(stock_data, y_pred, model, ticker):
         selector=dict(type="table"),
     )
     fig.show()
+
+
+# 03 Multiple Stock Analysis
+def scatter_stock_plot(df):
+    fig = px.scatter(
+        df,
+        x="Desviación estandar",
+        y="tasa de crecimiento anual",
+        text="ticker",
+        color="ticker",
+        template="simple_white",
+    )
+    fig.update_traces(textposition="middle right", showlegend=False)
+    fig.update_layout(
+        template="simple_white",
+        xaxis=dict(
+            showgrid=True,
+            gridcolor="lightgray",
+            gridwidth=0.5,
+            showline=True,
+            linecolor="black",
+        ),
+        yaxis=dict(
+            showgrid=True,
+            gridcolor="lightgray",
+            gridwidth=0.5,
+            showline=True,
+            linecolor="black",
+            tickformat=".2%",
+        ),
+    )
+    fig.show()
