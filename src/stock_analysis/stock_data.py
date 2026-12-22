@@ -33,7 +33,7 @@ def get_stock(
         file = PROCESSED_DIR / "stocks" / f"{ticker}.csv"
         if file.exists():
             stock_data = pd.read_csv(file, index_col="Date", parse_dates=["Date"])
-            start_date = stock_data.index.max() - timedelta(days=3)
+            start_date = stock_data.index.max() - timedelta(days=5)
             new_stock_data = yf.download(
                 ticker, start=start_date, end=end, interval="1d"
             )
@@ -54,6 +54,7 @@ def get_stock(
             exit()
         stock_data = stock_data.xs("Close", axis=1, level=0)
     stock_data['day_no'] = (stock_data.index - stock_data.index[0]).days
+    stock_data = stock_data[stock_data[ticker].isna() == False]
     return stock_data
 
 
