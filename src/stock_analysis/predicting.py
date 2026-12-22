@@ -16,9 +16,9 @@ class ExpModel:
     c_: float = field(init=False)  # Constante
 
     def fit(self, X, y):
-        if isinstance(X, pd.DataFrame) == False:
+        if not isinstance(X, pd.DataFrame):
             raise ValueError("X must be a pd.DataFrame object")
-        if isinstance(y, pd.DataFrame) == False:
+        if not isinstance(y, pd.DataFrame):
             raise ValueError("y must be a pd.DataFrame object")
         X, y = X.iloc[:, 0].to_numpy(), y.iloc[:, 0].to_numpy()
 

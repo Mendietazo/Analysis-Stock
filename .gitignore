@@ -12,6 +12,7 @@ venv/
 
 # Jupyter
 .ipynb_checkpoints/
+notebooks/A01 TTWO Analysis.ipynb
 
 # VS Code
 .vscode/
@@ -26,6 +27,9 @@ Thumbs.db
 # Datos generados
 outputs/
 data/processed/
+
+# Datos personales
+data/raw/personal portafolio
 
 # Imágenes generadas
 plots/

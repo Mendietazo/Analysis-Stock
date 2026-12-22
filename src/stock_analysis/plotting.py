@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
+from datetime import datetime
 import seaborn as sns
 from stock_analysis.config import OUTPUT_DIR
 from stock_analysis.predicting import ExpModel
@@ -234,7 +235,7 @@ def predicting_plot(
     stock_data: pd.DataFrame,
     start_training: datetime | None = None,
     end_training: datetime | None = None,
-    start_predicting: detetime | None = None,
+    start_predicting: datetime | None = None,
     end_predicting: datetime | None = None,
     ax: plt.Axes | None = None,
 ) -> plt.Axes:
@@ -273,13 +274,20 @@ def individual_stock_analysis(stock_data, y_pred, model, ticker):
     fig = make_subplots(
         rows=3,
         cols=2,
-        subplot_titles=(f"{ticker} value", f"Last 3 months {ticker} value"),
+        subplot_titles=(
+            f"{ticker} value",
+            f"Last 3 months {ticker} value",
+            "Model MAPE (last 3 months)",
+            "",
+            "MAPE distribution",
+            "MAPE boxplot",
+        ),
         specs=[
             [{"type": "xy"}, {"type": "xy"}],
             [{"type": "xy"}, {"type": "table"}],
             [{"type": "xy"}, {"type": "xy"}],
         ],
-        vertical_spacing=0.03,
+        vertical_spacing=0.05,
         horizontal_spacing=0.08,
     )
 
@@ -337,18 +345,18 @@ def individual_stock_analysis(stock_data, y_pred, model, ticker):
     q1, q2, q3 = np.percentile((y_pred - y_real) / y_pred, [25, 50, 75])
     fig.add_trace(
         go.Table(
-            header=dict(values=["Valor", "Precio"]),
+            header=dict(values=["Value", "Price"]),
             cells=dict(
                 values=[
                     [
-                        "Actual",
-                        "Por el modelo",
-                        "Ganancia",
-                        "Ganancia %",
+                        "Present",
+                        "By model",
+                        "Revenue",
+                        "Revenue %",
                         "Q1 Price",
                         "Q2 Price",
                         "Q3 Price",
-                        "Crecimiento anual",
+                        "Annual Growth",
                     ],
                     [
                         y_real.iloc[-1],

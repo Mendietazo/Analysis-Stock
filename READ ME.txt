@@ -1,0 +1,13 @@
+Welcome to my personal project for studying individual stocks and portfolios, benchmarked against a logarithmic model designed to anticipate price movements.
+
+The Project is organized into the following notebooks:
+
+
+Get the data of your stocks by its tickers:
+notebooks/01 Extraction.ipynb
+
+Analyze a stock:
+notebooks/02 Individual Stock Analysis.ipynb
+
+Analyze several stocks:
+notebooks/03 multiple stock analysis.ipynb
